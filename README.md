@@ -19,4 +19,6 @@ Download `index.html` and open it in a browser. There is nothing to install or b
 
 Sentence case lowercases everything first, so names and acronyms need their capitals put back by hand.
 
-Created by Jordan Brotherton.
+## License
+
+[MIT](LICENSE). Created by Jordan Brotherton.
