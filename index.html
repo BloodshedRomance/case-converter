@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Text Case Converter</title>
+  <style>
+    /* RESET & BASE */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #00b2ff, #0078a0);
+      text-align: center;
+      /* Reduced from 60px to 30px */
+      padding-top: 30px; 
+      overflow: hidden;
+    }
+    .wrapper {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      height: 95vh;
+      width: 100%;
+    }
+
+    /* MAIN CONTAINER */
+    /* Starts in DARK mode by default */
+    .container {
+      position: relative; /* for positioning the toggle button */
+      background: white;
+      color: #333;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0px 6px 15px rgba(0, 0, 0, 0.3);
+      width: 80%;
+      max-width: 1200px;
+      min-width: 400px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    h2 {
+      font-size: 28px;
+    }
+    #instruction {
+      margin: 10px 0 20px;
+      font-size: 16px;
+      color: inherit;
+    }
+    .text-area-container {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    textarea {
+      width: 100%;
+      flex: 1;
+      padding: 12px;
+      font-size: 20px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      resize: none;
+      overflow-y: auto;
+      transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 15px 0;
+      flex-wrap: wrap;
+    }
+    button {
+      flex: 1;
+      padding: 14px;
+      font-size: 18px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: 0.3s;
+      min-width: 150px;
+    }
+    .btn-upper {
+      background-color: #28a745;
+      color: white;
+    }
+    .btn-upper:hover {
+      background-color: #218838;
+    }
+    .btn-lower {
+      background-color: #dc3545;
+      color: white;
+    }
+    .btn-lower:hover {
+      background-color: #c82333;
+    }
+    .btn-sentence {
+      background-color: #007bff;
+      color: white;
+    }
+    .btn-sentence:hover {
+      background-color: #0056b3;
+    }
+
+    .output-container {
+      position: relative;
+    }
+    /* By default, #outputText has a light background */
+    #outputText {
+      background-color: #f8f9fa;
+      cursor: pointer;
+      color: inherit;
+      font-size: 20px;
+      overflow-y: auto;
+    }
+    .copy-tooltip {
+      display: none;
+      position: absolute;
+      left: 50%;
+      top: -40px;
+      transform: translateX(-50%);
+      background: #28a745;
+      color: white;
+      padding: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 5px;
+      box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+      transition: opacity 0.3s ease-in-out;
+      opacity: 0;
+    }
+    .show-tooltip {
+      display: block;
+      opacity: 1;
+    }
+
+    .footer {
+      font-size: 16px;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      text-align: center;
+      padding: 10px 0;
+      width: 100%;
+    }
+
+    /* TOGGLE BUTTON inside the container, top right */
+    #modeToggle {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 5px 10px;
+      font-size: 12px;
+      border: 1px solid;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.5s, color 0.5s, border-color 0.5s;
+    }
+    /* Light mode styles for the toggle button */
+    .container:not(.dark-mode) #modeToggle {
+      background-color: #f0f0f0;
+      color: #333;
+      border-color: #ccc;
+    }
+    /* Dark mode styles for the toggle button */
+    .container.dark-mode #modeToggle {
+      background-color: #222;
+      color: #fff;
+      border-color: #555;
+    }
+
+    /* DARK MODE OVERRIDES for container and textareas */
+    .container.dark-mode {
+      background: #333;
+      color: #fff;
+    }
+    .container.dark-mode textarea {
+      background-color: #555;
+      color: #fff;
+      border: 1px solid #444;
+    }
+    .container.dark-mode #outputText {
+      background-color: #555;
+      color: #fff;
+      border: 1px solid #444;
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        width: 90%;
+      }
+      textarea {
+        font-size: 18px;
+      }
+      button {
+        font-size: 16px;
+        min-width: 130px;
+      }
+    }
+    @media (max-width: 500px) {
+      .container {
+        width: 95%;
+      }
+      textarea {
+        font-size: 16px;
+      }
+      .buttons {
+        flex-direction: column;
+      }
+      button {
+        width: 100%;
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <!-- Container starts in DARK mode -->
+    <main class="container dark-mode" role="main">
+      <!-- Toggle button inside the container -->
+      <button id="modeToggle" aria-label="Toggle light/dark mode">Switch to Light Mode</button>
+      <h2>Text Case Converter</h2>
+      <p id="instruction">
+        Enter your text below. Click a conversion button and then click the output to copy it.
+      </p>
+      <div class="text-area-container">
+        <textarea
+          id="inputText"
+          aria-label="Input text"
+          placeholder="Enter your text here..."
+        ></textarea>
+      </div>
+      <div class="buttons">
+        <button class="btn-upper" aria-label="Convert text to uppercase">
+          UPPERCASE
+        </button>
+        <button class="btn-lower" aria-label="Convert text to lowercase">
+          lowercase
+        </button>
+        <button class="btn-sentence" aria-label="Convert text to sentence case">
+          Sentence case
+        </button>
+      </div>
+      <div class="text-area-container output-container">
+        <textarea
+          id="outputText"
+          aria-label="Converted text"
+          placeholder="Converted text will appear here..."
+          readonly
+        ></textarea>
+        <div id="copyTooltip" class="copy-tooltip" role="alert" aria-live="assertive">
+          ✔ Copied!
+        </div>
+      </div>
+    </main>
+    <footer class="footer">
+      <p>Created by Jordan Brotherton</p>
+    </footer>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const inputText = document.getElementById("inputText");
+      const outputText = document.getElementById("outputText");
+      const copyTooltip = document.getElementById("copyTooltip");
+      const modeToggle = document.getElementById("modeToggle");
+      const container = document.querySelector(".container");
+
+      // Conversion button event listeners
+      document.querySelector(".btn-upper").addEventListener("click", () => {
+        convertCase("upper");
+      });
+      document.querySelector(".btn-lower").addEventListener("click", () => {
+        convertCase("lower");
+      });
+      document.querySelector(".btn-sentence").addEventListener("click", () => {
+        convertCase("sentence");
+      });
+
+      // Copy-to-clipboard functionality on output text click
+      outputText.addEventListener("click", copyToClipboard);
+
+      // Mode toggle functionality (toggles .dark-mode on .container)
+      modeToggle.addEventListener("click", () => {
+        if (container.classList.contains("dark-mode")) {
+          container.classList.remove("dark-mode");
+          modeToggle.textContent = "Switch to Dark Mode";
+        } else {
+          container.classList.add("dark-mode");
+          modeToggle.textContent = "Switch to Light Mode";
+        }
+      });
+
+      function convertCase(type) {
+        const text = inputText.value;
+        if (!text.trim()) return;
+
+        if (type === "upper") {
+          outputText.value = text.toUpperCase();
+        } else if (type === "lower") {
+          outputText.value = text.toLowerCase();
+        } else if (type === "sentence") {
+          outputText.value = toSentenceCase(text);
+        }
+      }
+
+      function toSentenceCase(text) {
+        return text
+          .toLowerCase()
+          .replace(/(^\s*\w|[\.\!\?]\s*\w)/g, (match) => match.toUpperCase());
+      }
+
+      function copyToClipboard() {
+        const textToCopy = outputText.value;
+        if (!textToCopy) return;
+
+        navigator.clipboard
+          .writeText(textToCopy)
+          .then(() => {
+            copyTooltip.classList.add("show-tooltip");
+            setTimeout(() => {
+              copyTooltip.classList.remove("show-tooltip");
+            }, 1500);
+          })
+          .catch((err) => {
+            console.error("Failed to copy text: ", err);
+          });
+      }
+    });
+  </script>
+</body>
+</html>
