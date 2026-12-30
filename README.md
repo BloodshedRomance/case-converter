@@ -1,3 +1,5 @@
+![Text Case Converter: ROAD REOPENS becomes Road reopens. No ads. No pop-ups. Just text.](docs/banner.png)
+
 # Text Case Converter
 
 A single-page tool that converts text to UPPERCASE, lowercase or Sentence case.
